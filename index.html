@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notkeycon Arcade</title>
+<meta name="description" content="Free browser games: Riptide Run, Go Fast Rally and Tracer Golf. Play solo or with friends, chat, and suggest the next game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--ink:#16181d;--mut:#5d6270;--line:#e1dccf;--card:#fff;--hero:#1c3ad4;--acc:#ff4b3a;--y:#ffd23f;--ok:#1a9a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hero);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.logo{font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--y);display:grid;place-items:center;color:var(--hero);font-style:normal;font-size:19px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-weight:600;font-size:15px;border:0;color:#fff}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:#4ee38f;box-shadow:0 0 0 3px rgba(78,227,143,.25)}
+.pill.btn:hover{background:rgba(255,255,255,.24)}
+.hero{padding:26px 0 34px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(42px,6vw,64px);letter-spacing:-.5px}
+.hero p{margin:10px 0 0;font-size:18px;max-width:52ch;color:rgba(255,255,255,.86)}
+#fromBox{background:var(--y);color:var(--ink);border-radius:16px;padding:14px 16px;display:none}
+#fromBox b{font:700 22px/1.1 'Barlow Condensed',sans-serif;display:block}
+#fromBox p{color:var(--ink);margin:4px 0 10px;font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="./"><i>▶</i>Notkeycon Arcade</a>
+      <div class="who">
+        <span class="pill" id="onlinePill" title="People playing right now"><span class="dot"></span><span id="onlineTxt">Connecting…</span></span>
+        <button class="pill btn" id="acctBtn">Sign in</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Pick a game. Bring your friends.</h1>
+        <p>Free games that run right in your browser. Play solo, race your friends with a lobby code, and tell us what to build next.</p>
+      </div>
+      <div id="fromBox" role="status"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:-18px}
+.game{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(20,25,60,.08)}
+.game.hl{outline:4px solid var(--y)}
+.shot{position:relative;aspect-ratio:16/9;background:#223 center/cover no-repeat}
+.shot span{position:absolute;left:12px;top:12px;background:rgba(10,12,20,.72);color:#fff;font-weight:600;font-size:13px;padding:4px 9px;border-radius:999px}
+.gbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gbody h2{font-size:30px}
+.gbody p{margin:0;color:var(--mut);font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags b{font-weight:600;font-size:13px;background:#eef0f7;color:#2b3255;border-radius:999px;padding:3px 9px}
+.gnow{font-size:14px;color:var(--ok);font-weight:600;min-height:21px}
+.play{margin-top:auto;display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:var(--acc);color:#fff;font:800 22px/1 'Barlow Condensed',sans-serif;text-decoration:none;letter-spacing:.3px}
+.play:hover{filter:brightness(1.07)}
+.soon{grid-column:1/-1;border:2px dashed #c9c2b0;background:transparent;box-shadow:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;padding:16px 22px;gap:6px 16px}
+.soon h2{font-size:28px}
+.soon p{color:var(--mut);margin:0}
+.soon a{font-weight:700;color:var(--hero)}
+@media(max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.games{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+  <section class="games" id="games" aria-label="Games"></section>
+
+<style>
+.talk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin:34px 0 20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.phead{padding:16px 18px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.phead h2{font-size:30px}
+.phead small{color:var(--mut);font-size:14px}
+.list{flex:1;overflow-y:auto;padding:4px 18px 10px;height:380px}
+.msg{padding:6px 0;border-bottom:1px solid #f0ece2;display:flex;gap:8px;align-items:baseline}
+.msg b{white-space:nowrap}
+.msg span{overflow-wrap:anywhere;flex:1}
+.msg i{font-style:normal;color:#9a9eaa;font-size:13px;white-space:nowrap}
+.del{border:0;background:none;color:#c0392b;font-size:18px;line-height:1;padding:0 4px}
+.empty{color:var(--mut);padding:18px 0}
+.compose{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line);background:#faf8f3}
+.compose input{flex:1;height:46px;border-radius:12px;border:1px solid #d6d0c2;padding:0 14px;font-size:16px;background:#fff}
+.compose button{height:46px;border-radius:12px;border:0;background:var(--hero);color:#fff;font-weight:700;padding:0 18px}
+.compose button:disabled,.compose input:disabled{opacity:.55;cursor:not-allowed}
+.note{padding:0 18px 12px;font-size:14px;color:#b33a2b;min-height:8px}
+.idea{background:#fffbe9;border:1px solid #f1e3a6;border-radius:12px;padding:10px 12px;margin:8px 0}
+.idea p{margin:0 0 4px;font-weight:600;overflow-wrap:anywhere}
+.idea div{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;gap:8px}
+.count{color:var(--mut);font-size:13px;text-align:right;padding:0 18px 8px;margin-top:-8px}
+@media(max-width:860px){.talk{grid-template-columns:1fr}.list{height:320px}}
+</style>
+  <section class="talk">
+    <div class="panel" aria-label="Chat">
+      <div class="phead"><h2>Chat</h2><small id="whoList">Everyone on the arcade sees this.</small></div>
+      <div class="list" id="chatList" aria-live="polite"></div>
+      <div class="note" id="chatNote"></div>
+      <form class="compose" id="chatForm"><input id="chatIn" maxlength="120" autocomplete="off" placeholder="Sign in to chat" aria-label="Chat message"><button id="chatSend">Send</button></form>
+    </div>
+    <div class="panel" aria-label="Game ideas">
+      <div class="phead"><h2>Game ideas</h2><small>What should the next game be?</small></div>
+      <div class="list" id="ideaList"></div>
+      <div class="note" id="ideaNote"></div>
+      <form class="compose" id="ideaForm"><input id="ideaIn" maxlength="120" autocomplete="off" placeholder="Sign in to share an idea" aria-label="Game idea"><button id="ideaSend">Post</button></form>
+      <div class="count" id="ideaCount"></div>
+    </div>
+  </section>
+</main>
+
+<style>
+footer{color:var(--mut);font-size:14px;padding:10px 0 40px}
+.ov{position:fixed;inset:0;background:rgba(10,14,30,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.box h2{font-size:32px}
+.box p{color:var(--mut);margin:6px 0 14px;font-size:15px}
+.box label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.box input{width:100%;height:48px;border-radius:12px;border:1px solid #d6d0c2;padding:0 14px;font-size:16px}
+.row{display:flex;gap:8px;margin-top:16px}
+.row button{flex:1;height:48px;border-radius:12px;border:0;font-weight:700;font-size:16px;background:#eceae3}
+.row button.pri{background:var(--hero);color:#fff}
+.err{color:#b33a2b;font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<footer class="wrap">Chat is shared with the in-game chat rules: be kind, no spam. Admins can mute or ban racers. Sign in with the same racer name and PIN you use in Riptide Run and Go Fast Rally.</footer>
+
+<div class="ov" id="signOv" role="dialog" aria-modal="true" aria-labelledby="signT">
+  <form class="box" id="signForm">
+    <h2 id="signT">Sign in</h2>
+    <p>Use the same racer name and 4-digit PIN as Riptide Run and Go Fast Rally. New here? Pick a name and PIN and you're in.</p>
+    <label for="sName">Racer name</label><input id="sName" maxlength="14" autocomplete="username">
+    <label for="sPin">4-digit PIN</label><input id="sPin" inputmode="numeric" maxlength="4" autocomplete="current-password" type="password">
+    <div class="err" id="signErr"></div>
+    <div class="row"><button type="button" id="signCancel">Cancel</button><button class="pri" id="signGo">Sign in</button></div>
+  </form>
+</div>
+<div class="ov" id="outOv" role="dialog" aria-modal="true" aria-labelledby="outT">
+  <div class="box"><h2 id="outT">Signed in</h2><p id="outTxt"></p><div class="row"><button id="outCancel">Close</button><button class="pri" id="outGo">Sign out</button></div></div>
+</div>
+
+<script>
+{
+// ---------- games: add new ones here ----------
+const GAMES = [
+  { id: 'riptide', path: 'riptide-run', title: 'Riptide Run', kind: 'Powerboat racing', img: 'img/riptide.jpg',
+    blurb: 'Carve through harbors, canyons and a foggy gator bayou. Beat gold times, race ghosts, build your own maps.',
+    tags: ['Solo', 'Lobby with friends', 'Map builder'] },
+  { id: 'rally', path: 'GoFastRally', title: 'Go Fast Rally', kind: 'Rally driving', img: 'img/rally.jpg',
+    blurb: 'Realistic handling on mountain stages, with a co-driver calling every turn. Events, daily stages and replays.',
+    tags: ['Solo', 'Lobby with friends', 'Daily stage'] },
+  { id: 'golf', path: 'Tracer-golf', title: 'Tracer Golf', kind: '3D golf', img: 'img/golf.jpg',
+    blurb: 'Draw your swing and watch the shot tracer. Four 9-hole courses with real ball physics, wind and sloping greens.',
+    tags: ['Solo', 'Online with a room code', 'CPU rivals'] },
+];
+const SITE = 'https://notkeycon-oss.github.io/';
+const ONLINE_DB = 'https://riptide-run-default-rtdb.firebaseio.com';
+const API_KEY = 'AIzaSyDik3EHoih0_3wJphZOBVzaNi86YJrD-Ec';
+const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:', STS = 'https://securetoken.googleapis.com/v1/token?key=';
+const SV0 = { '.sv': 'timestamp' };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const nameKey = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+const BADRE = new RegExp(['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'retard', 'whore', 'slut', 'bastard', 'asshole', 'cock', 'penis', 'porn', 'nazi'].join('|'), 'gi');
+const tidy = t => String(t || '').replace(BADRE, m => m[0] + '*'.repeat(m.length - 1));
+const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
+const colorOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return `hsl(${Math.abs(h) % 360},62%,40%)`; };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+// ---------- game cards ----------
+const params = new URLSearchParams(location.search), from = (params.get('from') || '').toLowerCase();
+const fromGame = GAMES.find(g => g.path.toLowerCase() === from);
+const playUrl = g => SITE + g.path + '/?play=1';
+const gbox = $('games');
+for (const g of GAMES) {
+  const c = el('article', 'game' + (fromGame === g ? ' hl' : '')); c.id = 'g-' + g.id;
+  const s = el('div', 'shot'); s.style.backgroundImage = `url(${g.img})`; s.append(el('span', '', g.kind));
+  const b = el('div', 'gbody'); b.append(el('h2', '', g.title), el('p', '', g.blurb));
+  const t = el('div', 'tags'); for (const x of g.tags) t.append(el('b', '', x));
+  const now = el('div', 'gnow'); now.id = 'now-' + g.id;
+  const a = el('a', 'play', 'Play ' + g.title); a.href = playUrl(g);
+  b.append(t, now, a); c.append(s, b); gbox.append(c);
+}
+{ const c = el('article', 'game soon'); c.append(el('h2', '', 'More games coming'), el('p', '', 'Got an idea for the next one? Post it on the ideas board and it might get made.'));
+  const a = el('a', '', 'Share an idea ↓'); a.href = '#ideaIn'; c.append(a); gbox.append(c); }
+if (fromGame) {
+  const f = $('fromBox'); f.style.display = 'block';
+  const b = el('b', '', 'Here for ' + fromGame.title + '?'), p = el('p', '', 'All the games live here now. Jump back in, or try one of the others.');
+  const a = el('a', 'play', 'Play ' + fromGame.title); a.href = playUrl(fromGame);
+  f.append(b, p, a);
+}
+
+// ---------- account (same racer name + PIN as the games) ----------
+const NET = { token: null, exp: 0, busy: null, on: true, admin: false };
+const ACC_KEY = 'nk_arcade_account';
+function findAccount() {
+  let a = store.get(ACC_KEY); if (a && a.id && a.rt) return a;
+  if (store.get('nk_arcade_out')) return null;
+  const g = store.get('gofastrally_save_v1'); if (g && g.account && g.account.id && g.account.rt && String(g.account.id).length >= 20) return { name: g.account.name, id: g.account.id, rt: g.account.rt };
+  try { const cur = localStorage.getItem('rr_cur'); const d = cur && store.get('rr_u_' + cur); const p = d && d.player; if (p && p.id && String(p.id).length >= 20 && p.rt && p.name) return { name: p.name, id: p.id, rt: p.rt }; } catch (e) { }
+  return null;
+}
+let ME = findAccount();
+async function authCall(url, body) {
+  let r; try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw new Error('NETWORK'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return j;
+}
+function takeAuth(j) { NET.token = j.idToken || j.id_token; NET.exp = Date.now() + (+(j.expiresIn || j.expires_in) || 3600) * 1000; return j.localId || j.user_id; }
+async function authToken() {
+  if (!ME || !ME.rt) return null;
+  if (NET.token && Date.now() < NET.exp - 60000) return NET.token;
+  if (!NET.busy) NET.busy = authCall(STS + API_KEY, { grant_type: 'refresh_token', refresh_token: ME.rt })
+    .then(j => { takeAuth(j); if (j.refresh_token) { ME.rt = j.refresh_token; store.set(ACC_KEY, ME); } return NET.token; })
+    .catch(e => { if (/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.message)) signOut(); return null; })
+    .finally(() => { NET.busy = null; });
+  return NET.busy;
+}
+async function api(path, method, body, query) {
+  method = method || 'GET'; query = query || '';
+  const opt = { method }; if (body !== undefined) opt.body = JSON.stringify(body);
+  const tk = await authToken(); if (tk) query += (query ? '&' : '?') + 'auth=' + tk;
+  let r; try { r = await fetch(`${ONLINE_DB}/${path}.json${query}`, opt); } catch (e) { setOn(false); throw e; }
+  setOn(true);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function signIn(name, pin) {
+  name = name.trim().replace(/\s+/g, ' ');
+  if (!/^[A-Za-z0-9 _-]{2,14}$/.test(name)) throw new Error('Name: 2–14 letters, numbers, spaces, - or _');
+  if (!/^\d{4}$/.test(pin)) throw new Error('PIN must be exactly 4 digits');
+  const key = nameKey(name), TAKEN = 'That name is taken, or the PIN is wrong.';
+  let owner; try { owner = await api('names/' + key); } catch (e) { throw new Error("Couldn't reach the server. Check your connection."); }
+  if (owner && String(owner).length < 20) throw new Error('This is an old Riptide Run name. Sign in to Riptide Run once to upgrade it, then come back.');
+  let ak = key; try { const al = await api('alias/' + key); if (typeof al === 'string' && al) ak = al; } catch (e) { }
+  const cred = { email: ak + '@players.riptide-run.firebaseapp.com', password: 'riptide-' + pin + '-' + ak, returnSecureToken: true };
+  let j;
+  try { j = await authCall(IDT + 'signInWithPassword?key=' + API_KEY, cred); }
+  catch (e) {
+    if (e.message === 'NETWORK') throw new Error("Couldn't reach the server. Check your connection.");
+    if (/TOO_MANY_ATTEMPTS/.test(e.message)) throw new Error('Too many tries. Wait a few minutes.');
+    if (/USER_DISABLED/.test(e.message)) throw new Error('This racer has been banned.');
+    if (owner) throw new Error(TAKEN);
+    try { j = await authCall(IDT + 'signUp?key=' + API_KEY, cred); } catch (e2) { throw new Error(/EMAIL_EXISTS/.test(e2.message) ? TAKEN : "Couldn't sign in. Try again."); }
+  }
+  const uid = takeAuth(j);
+  ME = { name, id: uid, rt: j.refreshToken }; store.set(ACC_KEY, ME); store.set('nk_arcade_out', false);
+  if (owner !== uid) { try { await api('names/' + key, 'PUT', uid); } catch (e) { } }
+  checkAdmin(); beat(true);
+}
+function signOut() { if (ME) fetch(`${ONLINE_DB}/online/${ME.id}.json?auth=${NET.token}`, { method: 'DELETE', keepalive: true }).catch(() => { }); ME = null; NET.token = null; NET.admin = false; try { localStorage.removeItem(ACC_KEY); } catch (e) { } store.set('nk_arcade_out', true); renderAll(); }
+async function checkAdmin() { NET.admin = false; if (!ME) return; try { await api('', 'GET', undefined, '?shallow=true'); NET.admin = true; renderAll(); } catch (e) { } }
+function setOn(v) { if (NET.on !== v) { NET.on = v; renderAll(); } }
+
+// ---------- sign-in dialogs ----------
+function openSign() { $('signErr').textContent = ''; $('signOv').classList.add('on'); setTimeout(() => $('sName').focus(), 30); }
+$('acctBtn').onclick = () => { if (ME) { $('outTxt').textContent = 'You are signed in as ' + ME.name + '.'; $('outOv').classList.add('on'); } else openSign(); };
+$('signCancel').onclick = () => $('signOv').classList.remove('on');
+$('outCancel').onclick = () => $('outOv').classList.remove('on');
+$('outGo').onclick = () => { $('outOv').classList.remove('on'); signOut(); };
+$('signForm').onsubmit = async e => {
+  e.preventDefault(); $('signGo').disabled = true; $('signErr').textContent = 'Signing in…';
+  try { await signIn($('sName').value, $('sPin').value); $('signOv').classList.remove('on'); $('sPin').value = ''; renderAll(); pollChat(true); }
+  catch (er) { $('signErr').textContent = er.message; }
+  $('signGo').disabled = false;
+};
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('signOv').classList.remove('on'); $('outOv').classList.remove('on'); } });
+
+// ---------- chat rooms: "hub" for chat, "ideas" for the ideas board ----------
+const ROOMS = { hub: { list: 'chatList', note: 'chatNote', input: 'chatIn', form: 'chatForm', keep: 60, msgs: [], last: '', busy: false, sendT: 0 },
+  ideas: { list: 'ideaList', note: 'ideaNote', input: 'ideaIn', form: 'ideaForm', keep: 200, msgs: [], last: '', busy: false, sendT: 0 } };
+async function pollRoom(ch, full) {
+  const R = ROOMS[ch]; if (R.busy || document.hidden) return; R.busy = true;
+  try {
+    const fresh = full || !R.last;
+    const q = fresh ? `?orderBy=%22$key%22&limitToLast=${R.keep}` : `?orderBy=%22$key%22&startAt=%22${R.last}%22`;
+    const d = await api('chat/' + ch, 'GET', undefined, q) || {};
+    if (fresh) R.msgs = [];
+    const have = new Set(R.msgs.map(m => m.k));
+    for (const [k, v] of Object.entries(d).sort((a, b) => a[0] < b[0] ? -1 : 1)) if (v && !have.has(k)) R.msgs.push({ k, n: String(v.n || '?'), m: String(v.m || ''), t: +v.t || 0 });
+    R.msgs = R.msgs.slice(-R.keep); R.last = R.msgs.length ? R.msgs[R.msgs.length - 1].k : '';
+    renderRoom(ch);
+  } catch (e) { renderRoom(ch); } finally { R.busy = false; }
+}
+function renderRoom(ch) {
+  const R = ROOMS[ch], L = $(R.list), atBottom = L.scrollTop + L.clientHeight >= L.scrollHeight - 8;
+  L.replaceChildren();
+  const del = m => { const b = el('button', 'del', '×'); b.title = 'Delete (admin)'; b.setAttribute('aria-label', 'Delete message'); b.onclick = async () => { try { await api(`chat/${ch}/${m.k}`, 'DELETE'); R.msgs = R.msgs.filter(x => x.k !== m.k); renderRoom(ch); } catch (e) { note(ch, "Couldn't delete that."); } }; return b; };
+  if (ch === 'hub') {
+    if (!R.msgs.length) L.append(el('div', 'empty', NET.on ? 'No messages yet. Say hi!' : 'Chat is offline right now.'));
+    for (const m of R.msgs) { const row = el('div', 'msg'), n = el('b', '', m.n); n.style.color = colorOf(m.n); row.append(n, el('span', '', tidy(m.m)), el('i', '', ago(m.t))); if (NET.admin) row.append(del(m)); L.append(row); }
+    if (atBottom || !L.dataset.init) { L.scrollTop = L.scrollHeight; L.dataset.init = 1; }
+  } else {
+    if (!R.msgs.length) L.append(el('div', 'empty', NET.on ? 'No ideas yet. Be the first!' : 'The ideas board is offline right now.'));
+    for (const m of R.msgs.slice().reverse()) { const c = el('div', 'idea'), f = el('div'); c.append(el('p', '', tidy(m.m))); f.append(el('span', '', m.n), el('span', '', ago(m.t))); if (NET.admin) f.append(del(m)); c.append(f); L.append(c); }
+    $('ideaCount').textContent = R.msgs.length ? R.msgs.length + (R.msgs.length === 1 ? ' idea' : ' ideas') : '';
+  }
+  const inp = $(R.input), can = !!ME && NET.on;
+  inp.disabled = !can; $(R.form).querySelector('button').disabled = !can;
+  inp.placeholder = !NET.on ? 'Offline right now' : !ME ? (ch === 'hub' ? 'Sign in to chat' : 'Sign in to share an idea') : ch === 'hub' ? 'Say something…' : 'Describe a game you want…';
+}
+let noteT = {};
+function note(ch, t) { const n = $(ROOMS[ch].note); n.textContent = t; clearTimeout(noteT[ch]); noteT[ch] = setTimeout(() => n.textContent = '', 6000); }
+async function send(ch) {
+  const R = ROOMS[ch], inp = $(R.input);
+  const text = inp.value.replace(/\s+/g, ' ').trim().slice(0, 120); if (!text) return;
+  if (!ME) { openSign(); return; }
+  if (Date.now() - Math.max(ROOMS.hub.sendT, ROOMS.ideas.sendT) < 2100) { note(ch, 'Slow down a little.'); return; }
+  R.sendT = Date.now();
+  const k = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
+  try {
+    await api('', 'PATCH', { [`chat/${ch}/${k}`]: { u: ME.id, n: ME.name, k: nameKey(ME.name), m: tidy(text), t: SV0 }, [`chatlast/${ME.id}`]: SV0 });
+    inp.value = ''; pollRoom(ch);
+  } catch (e) {
+    let why = "Couldn't send that. Try again in a moment.";
+    try { if (await api('mute/' + ME.id)) why = "You've been muted by an admin."; else { const b = await api('bans/' + ME.id); if (b) why = "You can't post while banned."; } } catch (e2) { }
+    note(ch, why);
+  }
+}
+$('chatForm').onsubmit = e => { e.preventDefault(); send('hub'); };
+$('ideaForm').onsubmit = e => { e.preventDefault(); send('ideas'); };
+function pollChat(full) { pollRoom('hub', full); }
+
+// ---------- who's online across all the games ----------
+const ONL = { list: [] };
+const where = m => m === 'hub' ? 'arcade' : m === 'rally' ? 'rally' : m === 'golf' ? 'golf' : 'riptide';
+async function pollOnline() {
+  try {
+    const d = await api('online') || {}, now = Date.now();
+    ONL.list = Object.entries(d).map(([id, v]) => ({ id, n: String(v && v.n || '?'), w: where(v && v.m), t: +(v && v.t) || 0 })).filter(o => now - o.t < 120000);
+  } catch (e) { ONL.list = []; }
+  renderOnline();
+}
+function renderOnline() {
+  const L = ONL.list, n = L.length;
+  $('onlineTxt').textContent = NET.on ? (n === 1 ? '1 online' : n + ' online') : 'Offline';
+  for (const g of GAMES) { const c = L.filter(o => o.w === g.id).length; $('now-' + g.id).textContent = c ? `${c} playing now` : ''; }
+  const names = L.slice(0, 8).map(o => o.n + (o.w === 'arcade' ? '' : ' (' + (GAMES.find(g => g.id === o.w) || {}).title + ')'));
+  $('whoList').textContent = n ? 'Online: ' + names.join(', ') + (n > 8 ? ` and ${n - 8} more` : '') : 'Everyone on the arcade sees this.';
+}
+async function beat(force) {
+  if (!ME || document.hidden) return;
+  if (!force && Date.now() - (beat.t || 0) < 25000) return; beat.t = Date.now();
+  try { await api('online/' + ME.id, 'PUT', { n: ME.name.slice(0, 14), m: 'hub', s: 'home', t: SV0 }); } catch (e) { }
+}
+addEventListener('pagehide', () => { if (ME && NET.token) fetch(`${ONLINE_DB}/online/${ME.id}.json?auth=${NET.token}`, { method: 'DELETE', keepalive: true }).catch(() => { }); });
+
+function renderAll() { $('acctBtn').textContent = ME ? ME.name : 'Sign in'; renderRoom('hub'); renderRoom('ideas'); renderOnline(); }
+renderAll();
+pollRoom('hub', true); pollRoom('ideas', true); pollOnline(); checkAdmin(); beat(true);
+let tick = 0;
+setInterval(() => { tick++; pollRoom('hub', tick % 10 === 0); if (tick % 5 === 0) pollRoom('ideas', tick % 20 === 0); if (tick % 7 === 0) pollOnline(); beat(); for (const c of ['hub', 'ideas']) if (tick % 10 === 5) renderRoom(c); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollRoom('hub', true); pollOnline(); beat(true); } });
+}
+</script>
+</body>
+</html>
